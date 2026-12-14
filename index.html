@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script X-Ray — تفريغ السيناريو في دقائق</title>
+<meta name="description" content="Script X-Ray: ارفع سيناريو الحلقة، راجع التفريغ، وصدّره Excel بنفس الشكل اللي بتعمله بإيدك.">
+<meta name="theme-color" content="#7d7af6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   Script X-Ray — waitlist page
+   Palette: violet band + ink cards + signal green, on warm paper.
+   ================================================================ */
+:root{
+  --violet:#7d7af6;
+  --violet-deep:#5e5ae6;
+  --violet-soft:#e9e8fe;
+  --ink:#0f0f12;
+  --ink-2:#2a2a31;
+  --muted:#5d5d68;
+  --paper:#f5f4ef;
+  --white:#ffffff;
+  --green:#3ddc6b;
+  --green-ink:#0b5a24;
+  --line:#dcdad2;
+  --danger:#c62828;
+  --radius-lg:32px;
+  --radius:18px;
+  --shadow:0 24px 60px -24px rgba(15,15,18,.45);
+  --font:"IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  --wrap:1180px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper);line-height:1.7;font-size:17px}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+.wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+section{scroll-margin-top:84px}
+
+/* ---------- buttons & pills ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;text-decoration:none;
+  font-weight:600;border-radius:999px;padding:14px 26px;font-size:1rem;line-height:1.2;transition:transform .15s ease, background .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-ink{background:var(--ink);color:var(--white)}
+.btn-ink:hover{background:var(--ink-2)}
+.btn-green{background:var(--green);color:var(--ink)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn .arrow{transition:transform .15s ease}
+[dir="rtl"] .btn .arrow{transform:scaleX(-1)}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1.5px solid currentColor;border-radius:999px;padding:5px 14px;font-size:.85rem;font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(61,220,107,.25)}
+
+/* ---------- header ---------- */
+.site-header{position:sticky;top:0;z-index:20;background:rgba(125,122,246,.92);backdrop-filter:saturate(1.4) blur(10px)}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;text-decoration:none;letter-spacing:-.01em;direction:ltr}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:var(--ink);display:grid;place-items:center}
+.header-actions{display:flex;align-items:center;gap:10px}
+.lang-toggle{background:transparent;border:1.5px solid var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600;font-size:.9rem}
+.lang-toggle:hover{background:rgba(15,15,18,.08)}
+.header-cta{padding:10px 20px;font-size:.92rem}
+
+/* ---------- hero ---------- */
+.hero{background:var(--violet);padding:56px 0 96px;overflow:hidden;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.6rem);line-height:1.12;margin:22px 0 20px;font-weight:700;letter-spacing:-.02em}
+.hero h1 .light{display:block;font-weight:300;color:var(--white)}
+[lang="en"] .hero h1{line-height:1.02;letter-spacing:-.035em}
+.hero .sub{font-size:clamp(1.05rem,1.6vw,1.25rem);max-width:34em;margin:0 0 32px;color:var(--ink-2)}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.hero-note{font-size:.92rem;color:var(--ink-2)}
+
+/* script card */
+.visual{position:relative;justify-self:center;width:min(440px,100%)}
+.script-card{background:var(--ink);color:#e9e9ee;border-radius:var(--radius-lg);padding:28px 26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden;direction:rtl;text-align:right}
+.script-head{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:#9b9baa;margin-bottom:18px;direction:ltr}
+.script-head .file{display:flex;align-items:center;gap:8px}
+.script-head .tag{background:#23232b;border-radius:999px;padding:3px 10px}
+.scene-title{font-weight:700;font-size:1.05rem;color:var(--white);margin:0 0 10px;border-bottom:1px dashed #3a3a46;padding-bottom:10px}
+.script-text{font-size:.98rem;line-height:2.05;margin:0 0 10px;color:#c9c9d4}
+.script-text .dialog{display:block;padding-inline-start:18px;color:#ededf3}
+.hl{color:var(--white);background:linear-gradient(transparent 62%,rgba(61,220,107,.45) 62%);padding:0 2px;border-radius:2px}
+.found{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid #2c2c36}
+.chip{font-size:.8rem;border-radius:999px;padding:4px 12px;background:#23232b;color:#e9e9ee;display:inline-flex;gap:6px;align-items:center}
+.chip.implied{background:var(--green);color:var(--ink);font-weight:600}
+.chip small{font-size:.72rem;opacity:.75;font-weight:500}
+.scan{position:absolute;inset-inline:0;height:90px;top:-90px;background:linear-gradient(180deg,transparent,rgba(61,220,107,.14) 70%,rgba(61,220,107,.55) 98%,transparent);pointer-events:none;animation:scan 4.8s cubic-bezier(.45,0,.4,1) infinite}
+@keyframes scan{0%{top:-90px}70%{top:100%}100%{top:100%}}
+.visual-legend{display:flex;gap:16px;justify-content:center;margin-top:16px;font-size:.85rem;color:var(--ink-2)}
+.visual-legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:4px;display:inline-block}
+
+/* rotating badge */
+.badge{position:absolute;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;z-index:3}
+.badge svg.ring{direction:ltr;unicode-bidi:isolate;position:absolute;inset:0;width:100%;height:100%;animation:spin 18s linear infinite}
+.badge text{font-family:var(--font);font-weight:600;font-size:11px;letter-spacing:1px}
+.badge .core{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;border:1.5px solid currentColor}
+.badge-green{background:var(--green);color:var(--ink);top:-46px;inset-inline-start:-54px}
+.badge-violet{background:var(--violet);color:var(--ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- generic section ---------- */
+.section{padding:104px 0}
+.eyebrow{font-size:.85rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--violet-deep);margin:0 0 12px}
+.section h2{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.2;margin:0 0 18px;font-weight:700;letter-spacing:-.015em}
+.section h2 .light{font-weight:300}
+.lead{font-size:1.12rem;color:var(--muted);max-width:40em;margin:0}
+.section-head{margin-bottom:48px}
+
+/* problem */
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.p-card{background:var(--white);border:1.5px solid var(--ink);border-radius:var(--radius);padding:28px}
+.p-card .icon{width:48px;height:48px;border-radius:14px;background:var(--violet-soft);display:grid;place-items:center;margin-bottom:18px}
+.p-card h3{margin:0 0 8px;font-size:1.2rem}
+.p-card p{margin:0;color:var(--muted)}
+.quote-strip{margin-top:20px;background:var(--ink);color:var(--white);border-radius:var(--radius);padding:24px 28px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;font-size:1.08rem}
+.quote-strip .arrow-word{color:var(--green);font-weight:700;display:inline-block}
+[dir="ltr"] .quote-strip .arrow-word{transform:scaleX(-1)}
+.quote-strip q{quotes:"«" "»";font-weight:600}
+
+/* how it works */
+.how{background:var(--violet)}
+.how .eyebrow{color:var(--ink)}
+.how .lead{color:var(--ink-2)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:step;position:relative}
+.step{background:var(--ink);color:var(--white);border-radius:var(--radius-lg);padding:30px 28px 32px;position:relative;min-height:300px;display:flex;flex-direction:column}
+.step-num{width:64px;height:64px;border-radius:50%;background:var(--green);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:1.3rem;margin-bottom:auto}
+.step:nth-child(2) .step-num{background:var(--white)}
+.step:nth-child(3) .step-num{background:var(--violet)}
+.step h3{font-size:1.4rem;margin:36px 0 8px;line-height:1.3}
+.step p{margin:0;color:#b9b9c6}
+.step .connector{position:absolute;top:58px;inset-inline-end:-26px;z-index:2;width:32px;height:32px;border-radius:50%;background:var(--paper);display:grid;place-items:center;border:2px solid var(--ink)}
+[dir="ltr"] .step .connector svg{transform:scaleX(-1)}
+.step:last-child .connector{display:none}
+
+/* example sheet */
+.sheet{background:var(--white);border:1.5px solid var(--ink);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.sheet-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafaf7;font-size:.85rem;direction:ltr}
+.sheet-bar .cell-ref{border:1px solid var(--line);border-radius:6px;padding:2px 10px;background:var(--white);min-width:56px;text-align:center;color:var(--muted)}
+.sheet-bar .fx{font-style:italic;color:var(--muted);font-family:Georgia,serif}
+.sheet-bar .formula{flex:1;border:1px solid var(--line);border-radius:6px;padding:2px 10px;background:var(--white);direction:rtl;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sheet table{border-collapse:collapse;width:100%;min-width:860px;font-size:.92rem;direction:rtl}
+.sheet th,.sheet td{border:1px solid var(--line);padding:9px 12px;text-align:right;vertical-align:top}
+.sheet thead .letters th{background:#f0efea;color:var(--muted);font-weight:500;font-size:.78rem;text-align:center;padding:4px}
+.sheet .rownum{background:#f0efea;color:var(--muted);font-size:.78rem;text-align:center;width:38px;padding:9px 4px}
+.sheet .title-row td{background:var(--ink);color:var(--white);font-weight:700;font-size:1rem;text-align:center}
+.sheet .head-row td{background:var(--violet-soft);font-weight:700;white-space:nowrap}
+.sheet td.c{text-align:center;white-space:nowrap}
+.tag-imp{display:inline-block;font-size:.72rem;font-weight:700;background:var(--green);color:var(--ink);border-radius:999px;padding:0 8px;margin-inline-start:4px;vertical-align:1px}
+.tag-rac{display:inline-block;font-size:.72rem;font-weight:700;background:var(--violet);color:var(--ink);border-radius:999px;padding:0 8px;margin-inline-start:4px;vertical-align:1px}
+.sheet-tabs{display:flex;gap:2px;padding:0 10px;background:#f0efea;border-top:1px solid var(--line);direction:rtl;overflow-x:auto}
+.sheet-tabs span{padding:7px 16px;font-size:.82rem;color:var(--muted);white-space:nowrap}
+.sheet-tabs span.on{background:var(--white);color:var(--ink);font-weight:600;border-bottom:3px solid var(--green)}
+.sheet-note{display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;margin-top:16px;font-size:.9rem;color:var(--muted)}
+.sheet-note .legend{display:flex;gap:16px;flex-wrap:wrap}
+
+/* privacy */
+.privacy{background:var(--ink);color:var(--white)}
+.privacy .eyebrow{color:var(--green)}
+.privacy .lead{color:#b9b9c6}
+.privacy-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.priv-list{display:grid;gap:16px}
+.priv-item{border:1.5px solid #34343e;border-radius:var(--radius);padding:24px 26px;display:flex;gap:18px;align-items:flex-start}
+.priv-item .icon{flex:none;width:46px;height:46px;border-radius:50%;background:var(--green);display:grid;place-items:center;color:var(--ink)}
+.priv-item h3{margin:0 0 4px;font-size:1.15rem}
+.priv-item p{margin:0;color:#b9b9c6}
+.privacy-visual{position:relative;display:grid;place-items:center;min-height:300px}
+.lock-badge{width:220px;height:220px}
+.lock-badge text{font-size:12px;letter-spacing:3px}
+.lock-badge .core{width:92px;height:92px;background:var(--ink);color:var(--white);border:0}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:56px;align-items:start}
+.faq-list{display:grid;gap:12px}
+details{background:var(--white);border:1.5px solid var(--ink);border-radius:var(--radius);padding:0 24px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-weight:600;font-size:1.08rem}
+summary::-webkit-details-marker{display:none}
+summary .plus{flex:none;width:30px;height:30px;border-radius:50%;background:var(--violet-soft);display:grid;place-items:center;transition:transform .2s ease,background .2s ease}
+details[open] summary .plus{transform:rotate(45deg);background:var(--green)}
+details p{margin:0 0 22px;color:var(--muted)}
+
+/* waitlist form */
+.join{background:var(--violet)}
+.join-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:start}
+.join .eyebrow{color:var(--ink)}
+.join .lead{color:var(--ink-2)}
+.join-aside{position:sticky;top:110px}
+.join-aside .badge{position:relative;top:auto;inset-inline-start:auto;margin-top:40px;width:150px;height:150px}
+.form-card{background:var(--white);border-radius:var(--radius-lg);padding:36px;box-shadow:var(--shadow)}
+.form-card h3{margin:0 0 4px;font-size:1.3rem}
+.field-group{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 18px}
+.field-group+.field-group{margin-top:26px;padding-top:26px;border-top:1.5px dashed var(--line)}
+.group-title{grid-column:1/-1;font-weight:700;font-size:1rem;display:flex;align-items:center;gap:10px;margin:0;padding:0 0 14px;float:none;width:100%}
+.group-title small{font-weight:400;color:var(--muted);font-size:.85rem}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label,.field .label{font-weight:600;font-size:.92rem}
+.req{color:var(--violet-deep);margin-inline-start:2px}
+.field input[type="text"],.field input[type="email"],.field input[type="tel"],.field select,.field textarea{
+  width:100%;border:1.5px solid #c9c7be;border-radius:12px;padding:12px 14px;background:var(--white);font-size:1rem;transition:border-color .15s, box-shadow .15s}
+.field textarea{min-height:96px;resize:vertical}
+.field select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230f0f12' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center;padding-inline-end:38px}
+[dir="ltr"] .field select{background-position:right 14px center}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--violet-deep);box-shadow:0 0 0 4px rgba(125,122,246,.25)}
+.field input[type="tel"]{direction:ltr;text-align:start}
+[dir="rtl"] .field input[type="tel"]{text-align:right}
+.field input[type="email"]{direction:ltr}
+[dir="rtl"] .field input[type="email"]{text-align:right}
+.hint{font-size:.8rem;color:var(--muted)}
+.err{font-size:.82rem;color:var(--danger);font-weight:500;min-height:0}
+.err:empty{display:none}
+.field.invalid input,.field.invalid select{border-color:var(--danger)}
+.counter{font-size:.78rem;color:var(--muted);align-self:flex-end;direction:ltr}
+.seg{display:flex;gap:10px;flex-wrap:wrap}
+.seg label{display:inline-flex;align-items:center;gap:8px;border:1.5px solid #c9c7be;border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:500}
+.seg input{accent-color:var(--ink)}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--violet-soft)}
+.consent{display:flex;gap:12px;align-items:flex-start;margin-top:26px;font-size:.95rem;cursor:pointer}
+.consent input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--ink)}
+.consent-err{margin-top:6px}
+.data-notice{margin:22px 0 18px;background:var(--paper);border-radius:14px;padding:16px 18px;font-size:.86rem;color:var(--ink-2);display:flex;gap:12px;line-height:1.75}
+.data-notice svg{flex:none;margin-top:3px}
+.data-notice a{font-weight:600}
+.submit-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.submit-row .btn{padding:16px 30px;font-size:1.05rem}
+.btn[disabled]{opacity:.6;cursor:progress;transform:none}
+.form-error{color:var(--danger);font-weight:500;font-size:.92rem}
+.hp{position:absolute!important;inset-inline-start:-10000px;width:1px;height:1px;overflow:hidden}
+.success{text-align:center;padding:30px 10px}
+.success .check{width:84px;height:84px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin:0 auto 22px}
+.success h3{font-size:1.6rem;margin:0 0 8px}
+.success p{color:var(--muted);margin:0 auto;max-width:28em}
+
+/* footer */
+.site-footer{background:var(--ink);color:#b9b9c6;padding:40px 0;font-size:.92rem}
+.site-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}
+.site-footer .logo{color:var(--white)}
+.site-footer .logo-mark{background:var(--violet)}
+.footer-links{display:flex;gap:22px;flex-wrap:wrap}
+.footer-links a,.footer-links button{color:#e2e2ea;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;font-size:inherit}
+.footer-links a:hover,.footer-links button:hover{color:var(--green)}
+
+/* privacy dialog */
+dialog{border:0;border-radius:var(--radius-lg);padding:0;max-width:560px;width:calc(100% - 32px);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(15,15,18,.55)}
+.dlg{padding:32px}
+.dlg h3{margin:0 0 12px;font-size:1.35rem}
+.dlg p{margin:0 0 22px;color:var(--ink-2)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1024px){
+  .hero-grid,.privacy-grid,.faq-grid,.join-grid{grid-template-columns:1fr;gap:44px}
+  .visual{margin-top:30px}
+  .join-aside{position:static}
+  .join-aside .badge{display:none}
+  .privacy-visual{display:none}
+  .steps{grid-template-columns:1fr}
+  .step{min-height:0}
+  .step .connector{display:none}
+  .step h3{margin-top:24px}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .section{padding:72px 0}
+  .problem-grid{grid-template-columns:1fr}
+  .header-cta{display:none}
+  .hero{padding:36px 0 72px}
+  .badge-green{width:104px;height:104px;top:-40px;inset-inline-start:-10px}
+  .badge-green text{font-size:11px}
+  .form-card{padding:24px 20px}
+  .field-group{grid-template-columns:1fr}
+  .wrap{width:min(var(--wrap),100% - 32px)}
+  .script-card{padding:22px 18px}
+}
+</style>
+</head>
+<body>
+
+<a href="#join" class="sr-only" data-i18n="skip">انتقل إلى نموذج التسجيل</a>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Script X-Ray">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="#fff" stroke-width="2"/><path d="M8 8h8M8 12h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M3 16h18" stroke="#3ddc6b" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </span>
+      Script X-Ray
+    </a>
+    <div class="header-actions">
+      <button type="button" class="lang-toggle" id="langToggle" lang="en">English</button>
+      <a href="#join" class="btn btn-ink header-cta js-cta" data-i18n="nav.cta">انضم لقائمة الانتظار</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ 1. HERO ============ -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill"><span class="dot"></span><span data-i18n="hero.pill">قائمة الانتظار مفتوحة</span></span>
+      <h1 id="hero-title" data-i18n="hero.title">تفريغ السيناريو<span class="light">في دقائق، مش ساعات.</span></h1>
+      <p class="sub" data-i18n="hero.sub">ارفع سيناريو الحلقة PDF، راجع التفريغ، وصدّره Excel بنفس الشكل اللي بتعمله بإيدك.</p>
+      <div class="hero-actions">
+        <a href="#join" class="btn btn-ink js-cta"><span data-i18n="hero.cta">انضم لقائمة الانتظار</span>
+          <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <span class="hero-note" data-i18n="hero.note">لمساعدي الإخراج في الدراما والسينما المصرية</span>
+      </div>
+    </div>
+
+    <div class="visual" aria-hidden="true">
+      <div class="badge badge-green">
+        <svg class="ring" viewBox="0 0 132 132"><defs><path id="ring1" d="M66,66 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs>
+          <text fill="#0f0f12"><textPath href="#ring1" textLength="312" lengthAdjust="spacing">SCRIPT · X-RAY · BREAKDOWN · SCRIPT · X-RAY ·</textPath></text></svg>
+        <div class="core"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="#0f0f12" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="#0f0f12" stroke-width="2.2" stroke-linecap="round"/><path d="M8.5 11h5" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></div>
+      </div>
+      <div class="script-card">
+        <div class="scan"></div>
+        <div class="script-head"><span class="file"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 2h9l5 5v15H6z" stroke="#9b9baa" stroke-width="2"/></svg>episode_07.pdf</span><span class="tag">p. 14</span></div>
+        <p class="scene-title">م 23 — داخلي — شقة سلمى (الصالة) — ليل</p>
+        <p class="script-text">تدخل سلمى وهي <span class="hl">بتعيّط</span>، ترمي <span class="hl">شنطتها</span> على الكنبة وتمسك <span class="hl">الموبايل</span>.
+          <span class="dialog">سلمى: مش هرد عليه تاني.</span>
+          يرن <span class="hl">جرس الباب</span>… تمسح وشها بسرعة.</p>
+        <div class="found">
+          <span class="chip">شنطة يد <small data-i18n="chip.rac">راكور م 21</small></span>
+          <span class="chip">موبايل</span>
+          <span class="chip implied">مناديل <small data-i18n="chip.implied">المخفي</small></span>
+          <span class="chip">جرس باب</span>
+        </div>
+      </div>
+      <div class="visual-legend">
+        <span><i class="sw" style="background:#3ddc6b"></i><span data-i18n="legend.implied">الإكسسوار المخفي اللي اكتشفه التحليل</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2. PROBLEM ============ -->
+<section class="section" aria-labelledby="problem-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="problem.eyebrow">المشكلة</p>
+      <h2 id="problem-title" data-i18n="problem.title">التفريغ اليدوي <span class="light">بياخد يومك.</span></h2>
+      <p class="lead" data-i18n="problem.lead">قراءة الحلقة مشهد مشهد ونقل كل تفصيلة لجدول Excel شغل مهم، بس بيستهلك ساعات — وأي تفصيلة بتفلت بتظهر يوم التصوير.</p>
+    </div>
+    <div class="problem-grid">
+      <article class="p-card">
+        <div class="icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" stroke="#0f0f12" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="problem.c1.t">ساعات لكل حلقة</h3>
+        <p data-i18n="problem.c1.p">المشاهد والأماكن والشخصيات والإكسسوار والملابس — كله بيتكتب بالإيد، حلقة ورا حلقة.</p>
+      </article>
+      <article class="p-card">
+        <div class="icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#0f0f12" stroke-width="2"/><path d="M16 16l5 5" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/><path d="M11 8v3.5M11 14h.01" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3 data-i18n="problem.c2.t">الإكسسوار المخفي بيفلت</h3>
+        <p data-i18n="problem.c2.p">السيناريو بيقول «بتعيّط»، مش بيقول «مناديل». اللي مش مكتوب صريح هو اللي بيتنسي.</p>
+      </article>
+      <article class="p-card">
+        <div class="icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M8 3l-4 3v4h3v11h10V10h3V6l-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z" stroke="#0f0f12" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <h3 data-i18n="problem.c3.t">الراكور بيتلخبط</h3>
+        <p data-i18n="problem.c3.p">ملابس الشخصية لازم تفضل ثابتة في نفس اليوم الدرامي، ومتابعتها بين عشرات المشاهد سهل تغلط فيها.</p>
+      </article>
+    </div>
+    <div class="quote-strip">
+      <span data-i18n="problem.strip.a">في السيناريو:</span> <q data-i18n="problem.strip.q">تمسح وشها بسرعة</q>
+      <span class="arrow-word" aria-hidden="true">←</span>
+      <span data-i18n="problem.strip.b">في التفريغ: <strong>مناديل</strong> — حتى لو مش مكتوبة.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. HOW IT WORKS ============ -->
+<section class="section how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="how.eyebrow">إزاي بيشتغل</p>
+      <h2 id="how-title" data-i18n="how.title">3 خطوات. <span class="light">وانت اللي بتقرر في الآخر.</span></h2>
+      <p class="lead" data-i18n="how.lead">الذكاء الاصطناعي بيعمل المسودة الأولى، وانت بتراجع وتعدّل قبل ما أي حاجة تتصدّر.</p>
+    </div>
+    <ol class="steps" style="list-style:none;padding:0;margin:0">
+      <li class="step">
+        <span class="step-num">01</span>
+        <h3 data-i18n="how.s1.t">ارفع سيناريو الحلقة PDF</h3>
+        <p data-i18n="how.s1.p">ملف الحلقة زي ما وصلك، مكتوب بالعامية المصرية.</p>
+        <span class="connector" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M11 6l-6 6 6 6" stroke="#0f0f12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </li>
+      <li class="step">
+        <span class="step-num">02</span>
+        <h3 data-i18n="how.s2.t">راجع وعدّل التفريغ</h3>
+        <p data-i18n="how.s2.p">المشاهد، الأماكن، الشخصيات، الإكسسوار الصريح والمخفي، العربيات، نوع الملابس والراكور — كله قابل للتعديل.</p>
+        <span class="connector" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M11 6l-6 6 6 6" stroke="#0f0f12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </li>
+      <li class="step">
+        <span class="step-num">03</span>
+        <h3 data-i18n="how.s3.t">صدّره Excel</h3>
+        <p data-i18n="how.s3.p">بنفس الجداول اللي مساعدين الإخراج بيعملوها بإيدهم: تفريغ عام، حسب المكان، إكسسوار، وملابس.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 4. EXAMPLE OUTPUT ============ -->
+<section class="section" aria-labelledby="example-title">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow" data-i18n="ex.eyebrow">مثال على الناتج</p>
+      <h2 id="example-title" data-i18n="ex.title">جدول جاهز، <span class="light">من اليمين للشمال.</span></h2>
+      <p class="lead" data-i18n="ex.lead">التفريغ بيطلع بالعربي وبنفس ترتيب الأعمدة اللي متعود عليه.</p>
+    </div>
+
+    <div class="sheet" role="region" aria-labelledby="example-title">
+      <div class="sheet-bar" aria-hidden="true">
+        <span class="cell-ref">G5</span><span class="fx">fx</span>
+        <span class="formula">مناديل، شنطة يد، موبايل، جرس باب</span>
+      </div>
+      <div class="sheet-scroll" tabindex="0">
+        <table>
+          <thead>
+            <tr class="letters" aria-hidden="true"><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+          </thead>
+          <tbody>
+            <tr class="title-row"><td class="rownum">1</td><td colspan="7">تفريغ عام — حلقة 7 (بيانات توضيحية)</td></tr>
+            <tr class="head-row"><td class="rownum">2</td><td>م</td><td>ل / ن</td><td>د / خ</td><td>المكان</td><td>الشخصيات</td><td>ملخص المشهد</td><td>الإكسسوار</td></tr>
+            <tr><td class="rownum">3</td><td class="c">21</td><td class="c">ن</td><td class="c">خ</td><td>شارع جانبي — قدام العمارة</td><td>سلمى، عم فتحي (البواب)</td><td>سلمى خارجة للشغل، وعم فتحي بيقرا الجرنال وبيسلّم عليها.</td><td>شنطة يد، جرنال، كوباية شاي</td></tr>
+            <tr><td class="rownum">4</td><td class="c">22</td><td class="c">ن</td><td class="c">د</td><td>عربية حازم (متحركة)</td><td>حازم</td><td>حازم سايق وبيكلّم سلمى في التليفون ومتضايق.</td><td>عربية ملاكي بيضاء، نضارة شمس، موبايل</td></tr>
+            <tr><td class="rownum">5</td><td class="c">23</td><td class="c">ل</td><td class="c">د</td><td>شقة سلمى — الصالة</td><td>سلمى</td><td>سلمى راجعة البيت بتعيّط، والباب بيرن.</td><td>مناديل، شنطة يد، موبايل، جرس باب</td></tr>
+            <tr><td class="rownum">6</td><td class="c">24</td><td class="c">ل</td><td class="c">خ</td><td>كافيه على النيل</td><td>سلمى، حازم، جرسون</td><td>سلمى وحازم بيتقابلوا يتصالحوا، والجرسون بياخد الطلب.</td><td>منيو، فنجانين قهوة، شنطة سهرة، فلوس كاش</td></tr>
+            <tr><td class="rownum">7</td><td class="c">25</td><td class="c">ن</td><td class="c">د</td><td>شقة أم سلمى — المطبخ</td><td>أم سلمى، سلمى</td><td>أم سلمى بتعمل شاي وبتسأل سلمى عن حازم.</td><td>براد شاي، صينية، فوطة مطبخ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="sheet-tabs" aria-hidden="true"><span class="on">تفريغ عام</span><span>حسب المكان</span><span>إكسسوار</span><span>ملابس وراكور</span></div>
+    </div>
+    <div class="sheet-note">
+      <span data-i18n="ex.note">كل الأسماء والمشاهد في المثال ده مخترعة.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. PRIVACY ============ -->
+<section class="section privacy" aria-labelledby="privacy-title">
+  <div class="wrap privacy-grid">
+    <div>
+      <p class="eyebrow" data-i18n="priv.eyebrow">الخصوصية</p>
+      <h2 id="privacy-title" data-i18n="priv.title">السيناريو سرّي، <span class="light">وبنتعامل معاه كده.</span></h2>
+      <p class="lead" data-i18n="priv.lead">عارفين إن السيناريو قبل العرض مش ملف عادي.</p>
+      <div class="privacy-visual" aria-hidden="true">
+        <div class="badge badge-violet lock-badge">
+          <svg class="ring" viewBox="0 0 220 220"><defs><path id="ring2" d="M110,110 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs>
+            <text fill="#0f0f12"><textPath href="#ring2" textLength="550" lengthAdjust="spacing">CONFIDENTIAL · ZERO RETENTION · NO TRAINING · CONFIDENTIAL ·</textPath></text></svg>
+          <div class="core"><svg width="34" height="34" viewBox="0 0 24 24" fill="none"><rect x="4" y="10" width="16" height="11" rx="2.5" stroke="#3ddc6b" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#3ddc6b" stroke-width="2"/></svg></div>
+        </div>
+      </div>
+    </div>
+    <div class="priv-list">
+      <div class="priv-item">
+        <span class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 2h9l5 5v15H6z" stroke="#0f0f12" stroke-width="2" stroke-linejoin="round"/><path d="M10 13h6M10 17h4" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <div><h3 data-i18n="priv.i1.t">السيناريوهات ملفات سرّية</h3><p data-i18n="priv.i1.p">كل سيناريو بيترفع بيتعامل كملف سرّي، ومش بيتشارك ولا بيتنشر.</p></div>
+      </div>
+      <div class="priv-item">
+        <span class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" stroke="#0f0f12" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#0f0f12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div><h3 data-i18n="priv.i2.t">بدون احتفاظ، بدون تدريب</h3><p data-i18n="priv.i2.p">بنستخدم مزودي الذكاء الاصطناعي بشروط عدم الاحتفاظ بالبيانات <bdi style="white-space:nowrap">(Zero retention)</bdi> وعدم استخدامها في تدريب أي نموذج.</p></div>
+      </div>
+      <div class="priv-item">
+        <span class="icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <div><h3 data-i18n="priv.i3.t">قائمة الانتظار مش محتاجة ملفات</h3><p data-i18n="priv.i3.p">التسجيل هنا بالإيميل والدور بس — مفيش رفع لأي سيناريو.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. FAQ ============ -->
+<section class="section" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div>
+      <p class="eyebrow" data-i18n="faq.eyebrow">أسئلة شائعة</p>
+      <h2 id="faq-title" data-i18n="faq.title">عندك سؤال؟</h2>
+      <p class="lead" data-i18n="faq.lead">لو سؤالك مش هنا، اكتبه في خانة «أكتر حاجة بتتعبك» في النموذج.</p>
+    </div>
+    <div class="faq-list">
+      <details><summary><span data-i18n="faq.q1">لمين Script X-Ray؟</span><span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></span></summary>
+        <p data-i18n="faq.a1">لمساعدي الإخراج (الأول والتاني) ومديري الإنتاج في الدراما والسينما المصرية — وأي حد بيعمل تفريغ سيناريو.</p></details>
+      <details><summary><span data-i18n="faq.q2">بيقرا ملفات PDF المتصوّرة (سكان)؟</span><span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></span></summary>
+        <p data-i18n="faq.a2">البداية مع ملفات PDF اللي النص فيها قابل للتحديد والنسخ. دعم الملفات المتصوّرة بنشتغل عليه، وهنوضّحه قبل الإطلاق.</p></details>
+      <details><summary><span data-i18n="faq.q3">بيصدّر إيه بالظبط؟</span><span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></span></summary>
+        <p data-i18n="faq.a3">ملفات Excel (.xlsx) من اليمين للشمال، بنفس أشكال التفريغ المعتادة: تفريغ عام، حسب المكان، إكسسوار، وملابس وراكور.</p></details>
+      <details><summary><span data-i18n="faq.q4">إمتى الإطلاق؟</span><span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></span></summary>
+        <p data-i18n="faq.a4">هنفتح النسخة التجريبية الأول لعدد محدود من قائمة الانتظار. سجّل وهنبلغك أول ما تفتح.</p></details>
+      <details><summary><span data-i18n="faq.q5">بكام؟</span><span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/></svg></span></summary>
+        <p data-i18n="faq.a5">الأسعار هتتعلن مع الإطلاق.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. WAITLIST FORM ============ -->
+<section class="section join" id="join" aria-labelledby="join-title">
+  <div class="wrap join-grid">
+    <div class="join-aside">
+      <p class="eyebrow" data-i18n="join.eyebrow">قائمة الانتظار</p>
+      <h2 id="join-title" data-i18n="join.title">خليك من أول <span class="light">اللي يجرّبوه.</span></h2>
+      <p class="lead" data-i18n="join.lead">سيب إيميلك ودورك، وهنبلغك أول ما النسخة التجريبية تفتح. الباقي اختياري، بس بيساعدنا نبني الأداة على مقاس شغلك.</p>
+      <div class="badge badge-green" aria-hidden="true">
+        <svg class="ring" viewBox="0 0 132 132"><defs><path id="ring3" d="M66,66 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs>
+          <text fill="#0f0f12"><textPath href="#ring3" textLength="312" lengthAdjust="spacing">WAITLIST · OPEN NOW · WAITLIST · OPEN NOW ·</textPath></text></svg>
+        <div class="core"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="#0f0f12" stroke-width="2" stroke-linejoin="round"/><path d="M4 7l8 6 8-6" stroke="#0f0f12" stroke-width="2" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+
+    <div class="form-card" id="formCard">
+      <form id="waitlistForm" novalidate>
+        <fieldset class="field-group">
+          <legend class="group-title"><span data-i18n="form.req.title">بياناتك الأساسية</span></legend>
+          <div class="field full" data-field="email">
+            <label for="email"><span data-i18n="form.email">الإيميل</span><span class="req" aria-hidden="true">*</span></label>
+            <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="name@example.com" aria-describedby="err-email">
+            <span class="err" id="err-email" role="alert"></span>
+          </div>
+          <div class="field full" data-field="role">
+            <label for="role"><span data-i18n="form.role">دورك</span><span class="req" aria-hidden="true">*</span></label>
+            <select id="role" name="role" required aria-describedby="err-role">
+              <option value="" data-i18n="form.choose">اختار…</option>
+              <option value="Assistant Director" data-i18n="role.ad">مساعد مخرج</option>
+              <option value="2nd Assistant Director" data-i18n="role.2ad">مساعد مخرج تاني</option>
+              <option value="Production Manager" data-i18n="role.pm">مدير إنتاج</option>
+              <option value="Director" data-i18n="role.dir">مخرج</option>
+              <option value="Producer" data-i18n="role.prod">منتج</option>
+              <option value="Other" data-i18n="opt.other">غير ذلك</option>
+            </select>
+            <span class="err" id="err-role" role="alert"></span>
+          </div>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend class="group-title"><span data-i18n="form.opt.title">عن شغلك</span> <small data-i18n="form.opt.small">اختياري</small></legend>
+          <div class="field">
+            <label for="name" data-i18n="form.name">الاسم</label>
+            <input type="text" id="name" name="name" autocomplete="name" maxlength="120">
+          </div>
+          <div class="field" data-field="whatsapp">
+            <label for="whatsapp" data-i18n="form.whatsapp">رقم واتساب</label>
+            <input type="tel" id="whatsapp" name="whatsapp" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="+20 10 1234 5678" aria-describedby="hint-wa err-whatsapp">
+            <span class="hint" id="hint-wa" data-i18n="form.whatsapp.hint">رقم مصري: 010، 011، 012 أو 015</span>
+            <span class="err" id="err-whatsapp" role="alert"></span>
+          </div>
+          <div class="field full">
+            <label for="company" data-i18n="form.company">شركة الإنتاج أو المشروع الحالي</label>
+            <input type="text" id="company" name="company" maxlength="160">
+          </div>
+          <div class="field">
+            <label for="projects_per_year" data-i18n="form.ppy">عدد الحلقات/المشاريع في السنة</label>
+            <select id="projects_per_year" name="projects_per_year">
+              <option value="" data-i18n="form.choose">اختار…</option>
+              <option value="1-2">1–2</option>
+              <option value="3-5">3–5</option>
+              <option value="6+">+6</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="current_method" data-i18n="form.method">بتعمل التفريغ إزاي دلوقتي؟</label>
+            <select id="current_method" name="current_method">
+              <option value="" data-i18n="form.choose">اختار…</option>
+              <option value="By hand in Excel" data-i18n="method.excel">بالإيد على Excel</option>
+              <option value="On paper" data-i18n="method.paper">على الورق</option>
+              <option value="Another tool" data-i18n="method.tool">بأداة تانية</option>
+              <option value="Other" data-i18n="opt.other">غير ذلك</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="biggest_pain" data-i18n="form.pain">أكتر حاجة بتتعبك في التفريغ</label>
+            <textarea id="biggest_pain" name="biggest_pain" maxlength="300" aria-describedby="painCount"></textarea>
+            <span class="counter" id="painCount">0 / 300</span>
+          </div>
+          <div class="field full">
+            <span class="label" id="beta-label" data-i18n="form.beta">عايز تجرّب النسخة التجريبية على سيناريو حقيقي؟</span>
+            <div class="seg" role="radiogroup" aria-labelledby="beta-label">
+              <label><input type="radio" name="wants_beta" value="yes"> <span data-i18n="form.yes">أيوه</span></label>
+              <label><input type="radio" name="wants_beta" value="no"> <span data-i18n="form.no">لأ</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- honeypot: humans never see or fill this -->
+        <div class="hp" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div data-field="consent">
+          <label class="consent">
+            <input type="checkbox" id="consent" name="consent" value="yes" required aria-describedby="err-consent">
+            <span data-i18n="form.consent">أوافق على حفظ بياناتي والتواصل معي بخصوص Script X-Ray</span>
+          </label>
+          <div class="err consent-err" id="err-consent" role="alert"></div>
+        </div>
+
+        <div class="data-notice">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5" stroke="#0f0f12" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#0f0f12" stroke-width="2"/></svg>
+          <span class="js-notice"></span>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="btn btn-ink" id="submitBtn"><span data-i18n="form.submit">سجّلني في القائمة</span>
+            <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="form-error" id="formError" role="alert"></span>
+        </div>
+      </form>
+
+      <div class="success" id="success" hidden tabindex="-1">
+        <div class="check" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#0f0f12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3 data-i18n="ok.title">تمام، اتسجّلت!</h3>
+        <p data-i18n="ok.body">هنبعتلك على إيميلك أول ما النسخة التجريبية تفتح. شكراً إنك معانا من الأول.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="logo"><span class="logo-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="3" width="14" height="18" rx="2" stroke="#0f0f12" stroke-width="2"/><path d="M8 8h8M8 12h5" stroke="#0f0f12" stroke-width="2" stroke-linecap="round"/><path d="M3 16h18" stroke="#3ddc6b" stroke-width="2.4" stroke-linecap="round"/></svg></span>Script X-Ray</span>
+    <nav class="footer-links" aria-label="Footer">
+      <button type="button" id="privacyLink" data-i18n="foot.privacy">الخصوصية</button>
+      <a href="#" id="contactLink" data-i18n="foot.contact">تواصل معانا</a>
+      <a href="#join" class="js-cta" data-i18n="nav.cta">انضم لقائمة الانتظار</a>
+    </nav>
+    <span>© <span id="year">2026</span> Script X-Ray</span>
+  </div>
+</footer>
+
+<dialog id="privacyDialog" aria-labelledby="dlgTitle">
+  <div class="dlg">
+    <h3 id="dlgTitle" data-i18n="foot.privacy">الخصوصية</h3>
+    <p class="js-notice"></p>
+    <form method="dialog"><button class="btn btn-ink" data-i18n="dlg.close">تمام</button></form>
+  </div>
+</dialog>
+
+<script>
+/* =================================================================
+   CONFIG — fill these in before launch (see SETUP.md)
+   ================================================================= */
+const CONFIG = {
+  // Apps Script web app URL (ends in /exec). Empty = demo mode: nothing is sent.
+  scriptUrl: '',
+  // Address people can write to for data deletion / contact.
+  contactEmail: 'scriptxray2026@gmail.com',
+  // Plausible Analytics site domain, e.g. 'scriptxray.com'. Empty = no analytics.
+  analyticsDomain: ''
+};
+
+/* =================================================================
+   Translations
+   ================================================================= */
+const I18N = {
+  ar: {
+    'meta.title': 'Script X-Ray — تفريغ السيناريو في دقائق',
+    'meta.desc': 'ارفع سيناريو الحلقة، راجع التفريغ، وصدّره Excel بنفس الشكل اللي بتعمله بإيدك.',
+    'skip': 'انتقل إلى نموذج التسجيل',
+    'nav.cta': 'انضم لقائمة الانتظار',
+    'hero.pill': 'قائمة الانتظار مفتوحة',
+    'hero.title': 'تفريغ السيناريو<span class="light">في دقائق، مش ساعات.</span>',
+    'hero.sub': 'ارفع سيناريو الحلقة PDF، راجع التفريغ، وصدّره Excel بنفس الشكل اللي بتعمله بإيدك.',
+    'hero.cta': 'انضم لقائمة الانتظار',
+    'hero.note': 'لمساعدي الإخراج في الدراما والسينما المصرية',
+    'chip.rac': 'راكور م 21',
+    'chip.implied': 'المخفي',
+    'legend.implied': 'الإكسسوار المخفي اللي اكتشفه التحليل',
+    'problem.eyebrow': 'المشكلة',
+    'problem.title': 'التفريغ اليدوي <span class="light">بياخد يومك.</span>',
+    'problem.lead': 'قراءة الحلقة مشهد مشهد ونقل كل تفصيلة لجدول Excel شغل مهم، بس بيستهلك ساعات — وأي تفصيلة بتفلت بتظهر يوم التصوير.',
+    'problem.c1.t': 'ساعات لكل حلقة',
+    'problem.c1.p': 'المشاهد والأماكن والشخصيات والإكسسوار والملابس — كله بيتكتب بالإيد، حلقة ورا حلقة.',
+    'problem.c2.t': 'الإكسسوار المخفي بيفلت',
+    'problem.c2.p': 'السيناريو بيقول «بتعيّط»، مش بيقول «مناديل». اللي مش مكتوب صريح هو اللي بيتنسي.',
+    'problem.c3.t': 'الراكور بيتلخبط',
+    'problem.c3.p': 'ملابس الشخصية لازم تفضل ثابتة في نفس اليوم الدرامي، ومتابعتها بين عشرات المشاهد سهل تغلط فيها.',
+    'problem.strip.a': 'في السيناريو:',
+    'problem.strip.q': 'تمسح وشها بسرعة',
+    'problem.strip.b': 'في التفريغ: <strong>مناديل</strong> — حتى لو مش مكتوبة.',
+    'how.eyebrow': 'إزاي بيشتغل',
+    'how.title': '3 خطوات. <span class="light">وانت اللي بتقرر في الآخر.</span>',
+    'how.lead': 'الذكاء الاصطناعي بيعمل المسودة الأولى، وانت بتراجع وتعدّل قبل ما أي حاجة تتصدّر.',
+    'how.s1.t': 'ارفع سيناريو الحلقة PDF',
+    'how.s1.p': 'ملف الحلقة زي ما وصلك، مكتوب بالعامية المصرية.',
+    'how.s2.t': 'راجع وعدّل التفريغ',
+    'how.s2.p': 'المشاهد، الأماكن، الشخصيات، الإكسسوار الصريح والمخفي، العربيات، نوع الملابس والراكور — كله قابل للتعديل.',
+    'how.s3.t': 'صدّره Excel',
+    'how.s3.p': 'بنفس الجداول اللي مساعدين الإخراج بيعملوها بإيدهم: تفريغ عام، حسب المكان، إكسسوار، وملابس.',
+    'ex.eyebrow': 'مثال على الناتج',
+    'ex.title': 'جدول جاهز، <span class="light">من اليمين للشمال.</span>',
+    'ex.lead': 'التفريغ بيطلع بالعربي وبنفس ترتيب الأعمدة اللي متعود عليه.',
+    'ex.note': 'كل الأسماء والمشاهد في المثال ده مخترعة.',
+    'priv.eyebrow': 'الخصوصية',
+    'priv.title': 'السيناريو سرّي، <span class="light">وبنتعامل معاه كده.</span>',
+    'priv.lead': 'عارفين إن السيناريو قبل العرض مش ملف عادي.',
+    'priv.i1.t': 'السيناريوهات ملفات سرّية',
+    'priv.i1.p': 'كل سيناريو بيترفع بيتعامل كملف سرّي، ومش بيتشارك ولا بيتنشر.',
+    'priv.i2.t': 'بدون احتفاظ، بدون تدريب',
+    'priv.i2.p': 'بنستخدم مزودي الذكاء الاصطناعي بشروط عدم الاحتفاظ بالبيانات <bdi style="white-space:nowrap">(Zero retention)</bdi> وعدم استخدامها في تدريب أي نموذج.',
+    'priv.i3.t': 'قائمة الانتظار مش محتاجة ملفات',
+    'priv.i3.p': 'التسجيل هنا بالإيميل والدور بس — مفيش رفع لأي سيناريو.',
+    'faq.eyebrow': 'أسئلة شائعة',
+    'faq.title': 'عندك سؤال؟',
+    'faq.lead': 'لو سؤالك مش هنا، اكتبه في خانة «أكتر حاجة بتتعبك» في النموذج.',
+    'faq.q1': 'لمين Script X-Ray؟',
+    'faq.a1': 'لمساعدي الإخراج (الأول والتاني) ومديري الإنتاج في الدراما والسينما المصرية — وأي حد بيعمل تفريغ سيناريو.',
+    'faq.q2': 'بيقرا ملفات PDF المتصوّرة (سكان)؟',
+    'faq.a2': 'البداية مع ملفات PDF اللي النص فيها قابل للتحديد والنسخ. دعم الملفات المتصوّرة بنشتغل عليه، وهنوضّحه قبل الإطلاق.',
+    'faq.q3': 'بيصدّر إيه بالظبط؟',
+    'faq.a3': 'ملفات Excel (.xlsx) من اليمين للشمال، بنفس أشكال التفريغ المعتادة: تفريغ عام، حسب المكان، إكسسوار، وملابس وراكور.',
+    'faq.q4': 'إمتى الإطلاق؟',
+    'faq.a4': 'هنفتح النسخة التجريبية الأول لعدد محدود من قائمة الانتظار. سجّل وهنبلغك أول ما تفتح.',
+    'faq.q5': 'بكام؟',
+    'faq.a5': 'الأسعار هتتعلن مع الإطلاق.',
+    'join.eyebrow': 'قائمة الانتظار',
+    'join.title': 'خليك من أول <span class="light">اللي يجرّبوه.</span>',
+    'join.lead': 'سيب إيميلك ودورك، وهنبلغك أول ما النسخة التجريبية تفتح. الباقي اختياري، بس بيساعدنا نبني الأداة على مقاس شغلك.',
+    'form.req.title': 'بياناتك الأساسية',
+    'form.opt.title': 'عن شغلك',
+    'form.opt.small': 'اختياري',
+    'form.email': 'الإيميل',
+    'form.role': 'دورك',
+    'form.choose': 'اختار…',
+    'role.ad': 'مساعد مخرج',
+    'role.2ad': 'مساعد مخرج تاني',
+    'role.pm': 'مدير إنتاج',
+    'role.dir': 'مخرج',
+    'role.prod': 'منتج',
+    'opt.other': 'غير ذلك',
+    'form.name': 'الاسم',
+    'form.whatsapp': 'رقم واتساب',
+    'form.whatsapp.hint': 'رقم مصري: 010، 011، 012 أو 015',
+    'form.company': 'شركة الإنتاج أو المشروع الحالي',
+    'form.ppy': 'عدد الحلقات/المشاريع في السنة',
+    'form.method': 'بتعمل التفريغ إزاي دلوقتي؟',
+    'method.excel': 'بالإيد على Excel',
+    'method.paper': 'على الورق',
+    'method.tool': 'بأداة تانية',
+    'form.pain': 'أكتر حاجة بتتعبك في التفريغ',
+    'form.beta': 'عايز تجرّب النسخة التجريبية على سيناريو حقيقي؟',
+    'form.yes': 'أيوه',
+    'form.no': 'لأ',
+    'form.consent': 'أوافق على حفظ بياناتي والتواصل معي بخصوص Script X-Ray',
+    'form.notice': 'لا نبيع بياناتك ولا نشاركها مع أي طرف آخر. يمكنك طلب حذفها في أي وقت عبر {email}.',
+    'form.submit': 'سجّلني في القائمة',
+    'form.sending': 'جاري التسجيل…',
+    'err.email': 'اكتب إيميل صحيح، مثلاً name@example.com',
+    'err.role': 'اختار دورك',
+    'err.consent': 'لازم توافق علشان نقدر نسجّلك',
+    'err.whatsapp': 'الرقم مش مظبوط. اكتبه كده: 01012345678 أو ‎+201012345678',
+    'err.network': 'حصلت مشكلة في الإرسال. جرّب تاني بعد شوية.',
+    'ok.title': 'تمام، اتسجّلت!',
+    'ok.body': 'هنبعتلك على إيميلك أول ما النسخة التجريبية تفتح. شكراً إنك معانا من الأول.',
+    'foot.privacy': 'الخصوصية',
+    'foot.contact': 'تواصل معانا',
+    'dlg.close': 'تمام',
+    'toggle': 'English'
+  },
+  en: {
+    'meta.title': 'Script X-Ray — Script breakdowns in minutes',
+    'meta.desc': 'Upload the episode script, review the breakdown, export it to Excel in the layout you already use.',
+    'skip': 'Skip to the signup form',
+    'nav.cta': 'Join the waitlist',
+    'hero.pill': 'Waitlist is open',
+    'hero.title': 'Script breakdowns<span class="light">in minutes, not hours.</span>',
+    'hero.sub': 'Upload the episode script PDF, review the breakdown, and export it to Excel in the layout you already make by hand.',
+    'hero.cta': 'Join the waitlist',
+    'hero.note': 'For assistant directors in Egyptian film & TV',
+    'chip.rac': 'continuity sc. 21',
+    'chip.implied': 'implied',
+    'legend.implied': 'Implied prop found by the analysis',
+    'problem.eyebrow': 'The problem',
+    'problem.title': 'Breaking down by hand <span class="light">eats your day.</span>',
+    'problem.lead': 'Reading an episode scene by scene and copying every detail into Excel is important work — but it takes hours, and whatever slips through shows up on shoot day.',
+    'problem.c1.t': 'Hours per episode',
+    'problem.c1.p': 'Scenes, sets, characters, props, wardrobe — all typed by hand, episode after episode.',
+    'problem.c2.t': 'Implied props get missed',
+    'problem.c2.p': 'The script says “she’s crying”, not “tissues”. What isn’t written outright is what gets forgotten.',
+    'problem.c3.t': 'Continuity slips',
+    'problem.c3.p': 'A character’s clothes must stay the same within a story day. Tracking that across dozens of scenes by hand is easy to get wrong.',
+    'problem.strip.a': 'In the script:',
+    'problem.strip.q': 'she quickly wipes her face',
+    'problem.strip.b': 'In the breakdown: <strong>tissues</strong> — even though nobody wrote it.',
+    'how.eyebrow': 'How it works',
+    'how.title': '3 steps. <span class="light">You have the final say.</span>',
+    'how.lead': 'AI makes the first draft. You review and edit before anything is exported.',
+    'how.s1.t': 'Upload the script PDF',
+    'how.s1.p': 'The episode file as you received it, written in Egyptian Arabic.',
+    'how.s2.t': 'Review and edit the breakdown',
+    'how.s2.p': 'Scenes, sets, characters, explicit and implied props, vehicles, clothing type and continuity (راكور) — all editable.',
+    'how.s3.t': 'Export to Excel',
+    'how.s3.p': 'In the same sheets ADs already make by hand: general breakdown, by location, props, and wardrobe.',
+    'ex.eyebrow': 'Example output',
+    'ex.title': 'A ready sheet, <span class="light">right to left.</span>',
+    'ex.lead': 'The breakdown comes out in Arabic, with the column order you’re used to.',
+    'ex.note': 'All names and scenes in this example are invented.',
+    'priv.eyebrow': 'Privacy',
+    'priv.title': 'Your script is confidential. <span class="light">We treat it that way.</span>',
+    'priv.lead': 'We know an unreleased script is not just another file.',
+    'priv.i1.t': 'Scripts are confidential files',
+    'priv.i1.p': 'Every uploaded script is handled as confidential. It is never shared or published.',
+    'priv.i2.t': 'Zero retention, no training',
+    'priv.i2.p': 'We use AI providers under zero-retention terms, and your scripts are never used to train any model.',
+    'priv.i3.t': 'The waitlist needs no files',
+    'priv.i3.p': 'Signing up takes an email and your role — no script upload.',
+    'faq.eyebrow': 'FAQ',
+    'faq.title': 'Questions?',
+    'faq.lead': 'If yours isn’t here, write it in the “biggest pain” box in the form.',
+    'faq.q1': 'Who is Script X-Ray for?',
+    'faq.a1': 'Assistant directors (1st and 2nd) and production managers in Egyptian film and TV — and anyone who breaks down scripts.',
+    'faq.q2': 'Does it support scanned PDFs?',
+    'faq.a2': 'We start with PDFs whose text can be selected and copied. Support for scanned PDFs is in progress, and we’ll confirm it before launch.',
+    'faq.q3': 'What does it export?',
+    'faq.a3': 'Right-to-left Excel files (.xlsx) in the usual breakdown layouts: general, by location, props, and wardrobe & continuity.',
+    'faq.q4': 'When does it launch?',
+    'faq.a4': 'The beta opens first to a limited group from the waitlist. Sign up and we’ll tell you as soon as it opens.',
+    'faq.q5': 'How much does it cost?',
+    'faq.a5': 'Pricing will be announced at launch.',
+    'join.eyebrow': 'Waitlist',
+    'join.title': 'Be among the first <span class="light">to try it.</span>',
+    'join.lead': 'Leave your email and role, and we’ll let you know when the beta opens. The rest is optional, but it helps us build the tool around your work.',
+    'form.req.title': 'The essentials',
+    'form.opt.title': 'About your work',
+    'form.opt.small': 'optional',
+    'form.email': 'Email',
+    'form.role': 'Your role',
+    'form.choose': 'Choose…',
+    'role.ad': 'Assistant Director',
+    'role.2ad': '2nd Assistant Director',
+    'role.pm': 'Production Manager',
+    'role.dir': 'Director',
+    'role.prod': 'Producer',
+    'opt.other': 'Other',
+    'form.name': 'Name',
+    'form.whatsapp': 'WhatsApp number',
+    'form.whatsapp.hint': 'Egyptian mobile: 010, 011, 012 or 015',
+    'form.company': 'Production company or current project',
+    'form.ppy': 'Episodes / projects per year',
+    'form.method': 'How do you do breakdowns today?',
+    'method.excel': 'By hand in Excel',
+    'method.paper': 'On paper',
+    'method.tool': 'Another tool',
+    'form.pain': 'Your biggest pain in breakdowns',
+    'form.beta': 'I’d like to try the beta with a real script',
+    'form.yes': 'Yes',
+    'form.no': 'No',
+    'form.consent': 'I agree that my details are saved and that I can be contacted about Script X-Ray',
+    'form.notice': 'We never sell or share your details. You can ask us to delete them at any time at {email}.',
+    'form.submit': 'Add me to the list',
+    'form.sending': 'Sending…',
+    'err.email': 'Enter a valid email, e.g. name@example.com',
+    'err.role': 'Choose your role',
+    'err.consent': 'Please tick this box so we can add you',
+    'err.whatsapp': 'That number doesn’t look right. Try 01012345678 or +201012345678',
+    'err.network': 'Something went wrong while sending. Please try again in a moment.',
+    'ok.title': 'You’re on the list!',
+    'ok.body': 'We’ll email you as soon as the beta opens. Thanks for joining early.',
+    'foot.privacy': 'Privacy',
+    'foot.contact': 'Contact',
+    'dlg.close': 'Got it',
+    'toggle': 'عربي'
+  }
+};
+
+/* =================================================================
+   Language
+   ================================================================= */
+let lang = 'ar';
+const t = (k) => (I18N[lang] && I18N[lang][k]) ?? I18N.ar[k] ?? k;
+
+function contactHtml() {
+  const e = CONFIG.contactEmail;
+  return /@/.test(e) ? `<a href="mailto:${e}">${e}</a>` : `<strong>${e}</strong>`;
+}
+
+function applyLang(next) {
+  lang = next === 'en' ? 'en' : 'ar';
+  const html = document.documentElement;
+  html.lang = lang;
+  html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('meta.title');
+  document.querySelector('meta[name="description"]').content = t('meta.desc');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll('.js-notice').forEach(el => { el.innerHTML = t('form.notice').replace('{email}', contactHtml()); });
+  const toggle = document.getElementById('langToggle');
+  toggle.textContent = t('toggle');
+  toggle.lang = lang === 'ar' ? 'en' : 'ar';
+  // re-translate any visible validation errors
+  document.querySelectorAll('.err[data-key]').forEach(el => { el.textContent = t(el.dataset.key); });
+  const fe = document.getElementById('formError');
+  if (fe.dataset.key) fe.textContent = t(fe.dataset.key);
+  const btn = document.querySelector('#submitBtn span');
+  if (document.getElementById('submitBtn').disabled) btn.textContent = t('form.sending');
+  try { localStorage.setItem('sx_lang', lang); } catch (_) {}
+}
+
+document.getElementById('langToggle').addEventListener('click', () => applyLang(lang === 'ar' ? 'en' : 'ar'));
+
+const params = new URLSearchParams(location.search);
+let saved = null; try { saved = localStorage.getItem('sx_lang'); } catch (_) {}
+applyLang(params.get('lang') || saved || 'ar');
+
+document.getElementById('year').textContent = new Date().getFullYear();
+const contactLink = document.getElementById('contactLink');
+if (/@/.test(CONFIG.contactEmail)) contactLink.href = 'mailto:' + CONFIG.contactEmail;
+else { contactLink.hidden = true; console.warn('[Script X-Ray] Set CONFIG.contactEmail before launch.'); }
+
+/* =================================================================
+   Privacy dialog
+   ================================================================= */
+const dlg = document.getElementById('privacyDialog');
+document.getElementById('privacyLink').addEventListener('click', () => {
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else alert(t('form.notice').replace('{email}', CONFIG.contactEmail));
+});
+dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+/* =================================================================
+   Analytics (Plausible — cookieless, no personal data)
+   ================================================================= */
+window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };
+if (CONFIG.analyticsDomain) {
+  const s = document.createElement('script');
+  s.defer = true;
+  s.dataset.domain = CONFIG.analyticsDomain;
+  s.src = 'https://plausible.io/js/script.js';
+  document.head.appendChild(s);
+}
+const track = (name, props) => { try { window.plausible(name, props ? { props } : undefined); } catch (_) {} };
+
+/* =================================================================
+   Hidden fields: UTM (kept for the session), referrer
+   ================================================================= */
+const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign'];
+const utm = {};
+UTM_KEYS.forEach(k => {
+  let v = params.get(k);
+  try {
+    if (v) sessionStorage.setItem('sx_' + k, v); else v = sessionStorage.getItem('sx_' + k);
+  } catch (_) {}
+  utm[k] = (v || '').slice(0, 100);
+});
+let referrer = document.referrer || '';
+try {
+  if (referrer && new URL(referrer).host === location.host) referrer = sessionStorage.getItem('sx_ref') || '';
+  else if (referrer) sessionStorage.setItem('sx_ref', referrer);
+} catch (_) {}
+
+document.querySelectorAll('.js-cta').forEach(a => a.addEventListener('click', () => track('CTA Click', { utm_source: utm.utm_source || '(direct)' })));
+
+/* =================================================================
+   Form
+   ================================================================= */
+const form = document.getElementById('waitlistForm');
+const submitBtn = document.getElementById('submitBtn');
+const formError = document.getElementById('formError');
+const pain = document.getElementById('biggest_pain');
+const painCount = document.getElementById('painCount');
+pain.addEventListener('input', () => { painCount.textContent = `${pain.value.length} / 300`; });
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const ROLES = ['Assistant Director', '2nd Assistant Director', 'Production Manager', 'Director', 'Producer', 'Other'];
+
+function toWesternDigits(s) {
+  return s.replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x0660)
+          .replace(/[۰-۹]/g, c => c.charCodeAt(0) - 0x06F0);
+}
+// Accepts 01012345678, 1012345678, +201012345678, 00201012345678 → +201012345678
+function normalizeEgPhone(raw) {
+  const d = toWesternDigits(raw).replace(/[\s\-().‎‏]/g, '');
+  const m = d.match(/^(?:\+20|0020|20|0)?(1[0125]\d{8})$/);
+  return m ? '+20' + m[1] : null;
+}
+
+function setErr(name, key) {
+  const wrap = form.querySelector(`[data-field="${name}"]`);
+  const el = document.getElementById('err-' + name);
+  if (key) { el.textContent = t(key); el.dataset.key = key; wrap && wrap.classList.add('invalid'); }
+  else { el.textContent = ''; delete el.dataset.key; wrap && wrap.classList.remove('invalid'); }
+  return !key;
+}
+
+function validate() {
+  const email = form.email.value.trim();
+  const whatsapp = form.whatsapp.value.trim();
+  const ok = [
+    setErr('email', EMAIL_RE.test(email) && email.length <= 254 ? null : 'err.email'),
+    setErr('role', ROLES.includes(form.role.value) ? null : 'err.role'),
+    setErr('whatsapp', !whatsapp || normalizeEgPhone(whatsapp) ? null : 'err.whatsapp'),
+    setErr('consent', form.consent.checked ? null : 'err.consent')
+  ];
+  if (!ok.every(Boolean)) {
+    const first = form.querySelector('.invalid input, .invalid select');
+    if (first) first.focus();
+    return false;
+  }
+  return true;
+}
+
+['email', 'role', 'whatsapp'].forEach(n => form[n].addEventListener('change', () => {
+  if (document.getElementById('err-' + n).dataset.key) validate();
+}));
+form.consent.addEventListener('change', () => { if (form.consent.checked) setErr('consent', null); });
+
+async function post(data) {
+  const body = new URLSearchParams(data);
+  try {
+    // form-urlencoded keeps this a "simple" request: no CORS preflight.
+    const res = await fetch(CONFIG.scriptUrl, { method: 'POST', body, redirect: 'follow' });
+    const json = await res.json().catch(() => ({ ok: res.ok }));
+    return json;
+  } catch (err) {
+    // If the browser blocks reading the reply, send it opaquely; the script
+    // de-duplicates by email, so a double send never makes two rows.
+    await fetch(CONFIG.scriptUrl, { method: 'POST', body, mode: 'no-cors' });
+    return { ok: true, opaque: true };
+  }
+}
+
+function showError(key) {
+  formError.textContent = key ? t(key) : '';
+  if (key) formError.dataset.key = key; else delete formError.dataset.key;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  showError(null);
+  if (!validate()) return;
+
+  const wa = form.whatsapp.value.trim();
+  const data = {
+    email: form.email.value.trim().toLowerCase(),
+    role: form.role.value,
+    consent: form.consent.checked ? 'yes' : '',
+    name: form.name.value.trim(),
+    whatsapp: wa ? normalizeEgPhone(wa) : '',
+    company: form.company.value.trim(),
+    projects_per_year: form.projects_per_year.value,
+    current_method: form.current_method.value,
+    biggest_pain: pain.value.trim().slice(0, 300),
+    wants_beta: (form.querySelector('input[name="wants_beta"]:checked') || {}).value || '',
+    utm_source: utm.utm_source,
+    utm_medium: utm.utm_medium,
+    utm_campaign: utm.utm_campaign,
+    referrer: referrer.slice(0, 500),
+    language: lang,
+    submitted_at: new Date().toISOString(),
+    website: form.website.value // honeypot
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.querySelector('span').textContent = t('form.sending');
+
+  try {
+    let result;
+    if (!CONFIG.scriptUrl) {
+      console.info('[Script X-Ray] Demo mode — no scriptUrl set. Would send:', data);
+      await new Promise(r => setTimeout(r, 500));
+      result = { ok: true, demo: true };
+    } else {
+      result = await post(data);
+    }
+    if (!result || !result.ok) throw new Error(result && result.error || 'failed');
+
+    track('Waitlist Signup', { utm_source: data.utm_source || '(direct)', role: data.role, language: lang });
+    form.hidden = true;
+    const ok = document.getElementById('success');
+    ok.hidden = false;
+    ok.focus();
+  } catch (err) {
+    console.error(err);
+    showError('err.network');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.querySelector('span').textContent = t('form.submit');
+  }
+});
+</script>
+</body>
+</html>
